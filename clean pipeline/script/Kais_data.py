@@ -42,8 +42,8 @@ def plot_pool_data(radicals,bl_mode='old'):
     
     dF=pd.read_csv(filename)
     
-    #print(dF)
-    #print(dF.columns)
+    print(dF)
+    print(dF.columns)
     
     Fig,axe=subplots(figsize=(16,9),dpi=300)
     Fig2,axe2=subplots(figsize=(16,9),dpi=300)
@@ -153,5 +153,7 @@ def plot_pool_data(radicals,bl_mode='old'):
     #print(P12_values)
     fit_data=prc.lin_fit(lw_values,P12_values)
     axe[1].plot(*fit_data[:2],label='linear trendline',color='red')
+    
+    return dF
         
  

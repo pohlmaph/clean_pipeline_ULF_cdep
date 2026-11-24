@@ -247,8 +247,8 @@ c_offset_list=[0,0,0]
 
 #for bl_mode in ['constant','on','off']:
 exclude=True
-
-print(bl_mode,exclude, sep='\t')
+bl_mode='constant'
+#print(bl_mode,exclude, sep='\t')
 
 Fig,axe=subplots(figsize=(9,5),dpi=300)
 Fig2,axe2=subplots(figsize=(9,5),dpi=300)
@@ -330,7 +330,13 @@ fem.fit_Emax('4-Amino-15N-TEMPO_old',isotope=15,N_relax=False)
 
 import Kais_data as Kd
 
-Kd.plot_pool_data(radicals,bl_mode='on')
+dF=Kd.plot_pool_data(radicals,bl_mode='on')
+
+Fig,axe=subplots(figsize=(16,9),dpi=300)
+dF.columns
+axe.scatter(dF['MW'],dF['f'])
+for k,radical in enumerate(dF['Radical']):
+    axe.text(dF['MW'][k],dF['f'][k]+0.01,dF['Radical'][k])
 #%% fixed_power_plot
 
 import fixed_P_plot as fpp
@@ -384,7 +390,7 @@ for ax in axes.reshape(-1)[4:6]:
 import signal_plot as sigp
 
 #sigp.signal_plot(new_radicals, bl_mode='on')
-sigp.signal_plot(radicals, bl_mode='on')
+sigp.signal_plot(['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old','4-Oxo-15N-TEMPO_old'], bl_mode='constant')
 
 #%% print ex_dF for all radicals
 

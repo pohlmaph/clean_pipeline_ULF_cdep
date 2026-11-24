@@ -56,7 +56,7 @@ def signal_plot(radicals, old=True,number=None,bl_constant=23,**kwargs):
         axes[1].set_title('E_max (I normalized to averaged baseline)')
         axes[1].set_ylim(-300,0)
         
-        axes[2].plot(concs,I_vals,label=radical)
+        axes[2].plot(concs,I_vals,label=radical,marker='o')
         axes[2].set_ylabel('not normalized signal')
         axes[2].set_title ('not normalized signal')
         

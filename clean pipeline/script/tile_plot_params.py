@@ -276,7 +276,9 @@ def tile_plot_prc(radicals,passed_colors,prc_params,short_labels= None,abb=None,
                 
                 if radical in list(ldp.T10_values.keys()):
                     T1_0_exp= ldp.T10_values[radical]
-                #else: continue
+                else: 
+                    print('radical is not listed in ldp.T10_values')
+                    continue
                 
                 ex_dF2=ex.get_Emax(radical,bl_mode=bl_mode)
                 E_max=list(ex_dF2['values'])

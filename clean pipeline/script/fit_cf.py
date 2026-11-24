@@ -193,11 +193,11 @@ def fit_cf(radical,
     
     params,pcov=curve_fit(predict_smaxzeta, concs, smz,p0=guess,bounds=(lower_bounds,upper_bounds))
         
-    #print('params',params,sep='\t')
+    print('params',params,sep='\t')
     errors= np.sqrt(np.diag(pcov))
     #(errors)
     perc= errors/params*100
-    #print('perc',perc,sep='\t')
+    print('perc',perc,sep='\t')
     
     
     
