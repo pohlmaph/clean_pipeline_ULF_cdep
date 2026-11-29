@@ -9,6 +9,9 @@ import numpy as np
 import plotly.graph_objects as go
 import plotly.io as pio
 from matplotlib.pyplot import subplots
+from matplotlib.pyplot import figure
+from matplotlib import pyplot as plt
+
 pio.renderers.default='browser'
 
 from pandas import DataFrame
@@ -63,10 +66,13 @@ def E_int(C, P, radical):
     meshC=C[0,:] 
     meshP=P[:,0]
     
+    
+    
     #keep outside the loop, otherwise it keeps the kernel busy for a while
     # get interpolated E_max and P_1/2 values
     E_max_params = fpp.E_max_int(radical,plot=False)[0]
-    P_12_params =  fpp.P_12_int(radical,plot=False)
+    P_12_params =  fpp.P_12_int(radical,plot=False)[0]
+    
     
     #print(c,p) #helps to check input data
     
@@ -78,8 +84,14 @@ def E_int(C, P, radical):
             #print(concentration)
             power = meshP[j]
             
+            # print(P_12_params)
+            # print('c=', concentration)
+            # print('i:', i)
+            # print('j:',j)
+            # print('_')
+            
             # get interpolated E_max and P_1/2 values
-           
+            
             E_max= fpp.E_max_int.func(concentration,*E_max_params)
             P_12= prc.lin_fit.lin_func(concentration,*P_12_params)
             #print(E_max)
@@ -102,62 +114,88 @@ def e(c,p,E_max_dF,P_12_dF):
 
 
 
-def ECP_plot(radical,ax=None):
+def ECP_plot(radical,ax=None,use_plotly=True,interpolated=True):
     
     fnames,conc=ex.load_files(radical)
 
     # experimental data
-    E_max_dF= ex.extract_cwise(' E_max',conc,fnames,out=False,bl_corr='on') # careful: baseline mode conditions are not applied
+    E_max_dF= ex.get_Emax(radical,bl_mode='constant',bl_constant=23) 
     P_12_dF=  ex.extract_cwise(' P1/2',conc,fnames,out=False)
     
     concs=list(E_max_dF.index)
+    
+    
     
     c= concs 
     p= np.arange(0,50,1)
     
     C,P =np.meshgrid(c,p)
     Z=E(C,P,E_max_dF,P_12_dF)
+        
+    
+    
+    c_int=np.linspace(0,10,501)# include last item (+1) or set endpoint=False to get even concentrations
+    p_int= np.arange(0,50,0.1)
+    C_int,P_int =np.meshgrid(c_int,p_int)
 
     
+    Z_int=E_int(C_int,P_int,radical)
+
     
-        # --- 2. YOUR PLOTLY CODE ---
-    fig = go.Figure()
+    if use_plotly==True:
+            # --- 2. YOUR PLOTLY CODE ---
+        fig = go.Figure()
+        
+        #Add the scattered experimental data points
+        fig.add_trace(go.Scatter3d(
+          x=C.ravel(), y=P.ravel(), z=Z.ravel(),
+          # colorscale='RdBu',
+          #opacity=0.9,
+         name='experimental data',
+         mode='markers',
+         marker=dict(color='red',size=2)
+         ))
+        # showscale=True,
+        #   contours={
+        #       "x": {"show": True, "color": "black", "highlight": False},
+        #        "y": {"show": True, "color": "black", "highlight": False}
+        #   }
+        #______________________________________________________________________
+       
+        #***add the interpolated surface***
+        
+        
+        if interpolated==True:
+            fig.add_trace(go.Surface(x=C_int,y=P_int,z=Z_int,
+                                        colorscale='rdbu_r',
+                                        name='interpolated curve',
+                                        opacity=0.9,
+                                        showscale=True,
+                                        contours={
+                                        "x": {"show": True, "color": "black", "highlight": False},
+                                        "y": {"show": True, "color": "black", "highlight": False}
+                                        }
+                                       ))
+    elif use_plotly==False:
+        
+        if ax==None:         
+            Fig,ax = plt.subplots(subplot_kw={"projection": "3d"},dpi=300)
+            Fig.suptitle(radical+ ' | interpolated_E-CP-3D-plot')
+              
+        ax.scatter(C.ravel(),P.ravel(),Z.ravel(),s=1,color='black',label='experimental data points')
+        if interpolated==True: ax.plot_surface(C_int,P_int,Z_int,cmap="coolwarm",alpha=1,label='interpolated surface')
+        ax.view_init(azim=-135)
+         
+         # Label axes
+        ax.set_xlabel('Concentration')
+        ax.set_ylabel('Power')
     
-    #Add the scattered experimental data points
-    fig.add_trace(go.Scatter3d(
-      x=C.ravel(), y=P.ravel(), z=Z.ravel(),
-      # colorscale='RdBu',
-      #opacity=0.9,
-     name='experimental data',
-     mode='markers',
-     marker=dict(color='red',size=4)
-     ))
-    # showscale=True,
-    #   contours={
-    #       "x": {"show": True, "color": "black", "highlight": False},
-    #        "y": {"show": True, "color": "black", "highlight": False}
-    #   }
-    #______________________________________________________________________
-   
-    #***add the interpolated surface***
-    
-    c=np.linspace(0,10,501)# include last item (+1) or set endpoint=False to get even concentrations
-    p= np.arange(0,50,0.1)
-    C,P =np.meshgrid(c,p)
-    
-    Z=E_int(C,P,radical)
-    
-    fig.add_trace(go.Surface(x=C,y=P,z=Z,
-                                colorscale='rdbu_r',
-                                name='interpolated curve',
-                                opacity=0.9,
-                                showscale=True,
-                                contours={
-                                "x": {"show": True, "color": "black", "highlight": False},
-                                "y": {"show": True, "color": "black", "highlight": False}
-                                }
-                               ))
-    #%% max_iterator
+        ax.set_zlabel('Enhancement')
+        
+        ax.legend()
+        plt.show()
+        
+    # max_iterator
     #determine the maximum in C-direction, ie. at fixed P (min of E(C))
     #in addition pulls out the E(2mM) values 
     
@@ -167,20 +205,20 @@ def ECP_plot(radical,ax=None):
     Ratio=[]
     E_opt=[]
     E_2mM=[]
-    for i in range(Z.shape[0]):
+    for i in range(Z_int.shape[0]):
         # if E[i,0] >=E_max[-1]*0.95: # no border in this plot
         #     pass
         #else:
-        sl=Z[i,:]# slice containing one row at fixed power. 
-        ydata.append(P[i,0]) # y of optimum line 
+        sl=Z_int[i,:]# slice containing one row at fixed power. 
+        ydata.append(P_int[i,0]) # y of optimum line 
         m=np.argmax(sl)      # find x index of optimum and store in list
         max_idx.append(m)       
         #print(sl)
-        xdata.append(C[0,m]) #then translate index into value and store
+        xdata.append(C_int[0,m]) #then translate index into value and store
         
         e_opt= sl[m] # accessing order correct? 
         #print(list(C[0,:]))
-        e_2mM= sl[list(C[0,:]).index(2.0)] #if this line raises an error, this is likely because the meshgrid input c contains uneven values. make sure a clean 2.0 is in there   
+        e_2mM= sl[list(C_int[0,:]).index(2.0)] #if this line raises an error, this is likely because the meshgrid input c contains uneven values. make sure a clean 2.0 is in there   
         ratio= (e_opt/e_2mM)
         Ratio.append(ratio)
         E_opt.append(e_opt)
@@ -189,7 +227,7 @@ def ECP_plot(radical,ax=None):
     
     if ax==None:
         Fig_ratio,axe_ratio= subplots(figsize=(16,9))
-        axe_ratio.plot(p,Ratio)
+        axe_ratio.plot(p_int,Ratio)
         axe_ratio.axvline(2)
         axe_ratio.set_xlabel('Power in W')
         axe_ratio.set_ylabel(r'$ \frac{E_{opt}}{E(2mM)}$')
@@ -197,38 +235,44 @@ def ECP_plot(radical,ax=None):
     #np.save(Radical_name+'_ratio_dict',ratio_dict)
     else:
         
-        ax.plot(p,Ratio)
+        ax.plot(p_int,Ratio)
         
-    E_CP_dF=DataFrame(data=[xdata,ydata,max_idx,Ratio,E_opt,E_2mM,p])
+    E_CP_dF=DataFrame(data=[xdata,ydata,max_idx,Ratio,E_opt,E_2mM,p_int])
     
-    #%%
+    
   
     xdata=xdata
     ydata=ydata
     zdata=E_opt
     
-    # Add the 3D Green Line
-    fig.add_trace(go.Scatter3d(x=xdata, y=ydata, z=zdata,
-                               mode='lines',
-                               line=dict(color='green', width=6),
-                               name='Optimum of E at fixed P'
-    ))
+    # Add the 3D Green Line, not possible in mpl
+    if use_plotly==True:
+    # Add the 3D Green Line, not possible in mpl
+        fig.add_trace(go.Scatter3d(x=xdata, y=ydata, z=zdata,
+                                   mode='lines',
+                                   line=dict(color='green', width=6),
+                                   name='Optimum of E at fixed P'
+        ))
     
-    # Set Labels, Title, and Initial Camera Angle
-    fig.update_layout(
-        title=f"{radical} | interpolated_E-CP-3D-plot",
-        scene=dict(
-            xaxis_title='Concentration',
-            yaxis_title='Power',
-            zaxis_title='Enhancement',
-            camera=dict(
-                eye=dict(x=-1.5, y=-1.5, z=1.2)
-            )
-        ),
-        autosize=True,
-        margin=dict(l=0, r=0, b=0, t=50)
-    )
-    
-    # Render the plot
-    fig.show()
+        # Set Labels, Title, and Initial Camera Angle
+        fig.update_layout(
+            title=f"{radical} | interpolated_E-CP-3D-plot",
+            scene=dict(
+                xaxis_title='Concentration',
+                yaxis_title='Power',
+                zaxis_title='Enhancement',
+                camera=dict(
+                    eye=dict(x=-1.5, y=-1.5, z=1.2)
+                )
+            ),
+            autosize=True,
+            margin=dict(l=0, r=0, b=0, t=50)
+        )
+        
+        # Render the plot
+        fig.show()
+        
+    # if use_plotly==False:
+    #     ax.plot(xdata,ydata,zdata)
+   
         

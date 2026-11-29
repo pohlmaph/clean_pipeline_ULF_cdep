@@ -85,6 +85,7 @@ def fit_cf(radical,
            label=None,
            fix_zeta=None,
            Power=None,
+           text=True,
            
            **kwargs):
     
@@ -237,9 +238,9 @@ def fit_cf(radical,
     ax2.legend(fontsize=8)
     
     
-    
-    ax.text(2,0.15,bl_mode+'\n'+str(exclude)+'\n'+'N_relax='+str(N_relax)+'\nT1_field='+str(T1_field),fontsize=6)
-    ax2.text(2,0.4,bl_mode+'\n'+str(exclude)+'\n'+'N_relax='+str(N_relax)+'\nT1_field='+str(T1_field),fontsize=6)
+    if text==True:
+        ax.text(2,0.15,bl_mode+'\n'+str(exclude)+'\n'+'N_relax='+str(N_relax)+'\nT1_field='+str(T1_field),fontsize=6)
+        ax2.text(2,0.4,bl_mode+'\n'+str(exclude)+'\n'+'N_relax='+str(N_relax)+'\nT1_field='+str(T1_field),fontsize=6)
     
     
     #______

@@ -20,25 +20,28 @@ def Enhancement(P,E_max,P_12): # c is not required here, but is not changed to a
     #from ML file: E_(c,i) = 1 + (((E_max(c,1) - 1) * P(i)) / (P_12(c,1) + P(i)))
     return E
 
-def power_sweep_fit(radical,Plim):
+def power_sweep_fit(radical,Plim,ax=None,title='radical'):
     
     fnames,conc=ex.load_files(radical)
-    ex_dF1= ex.extract_cwise(' E_max',conc,fnames,out=False,bl_mode='on')
+    ex_dF1= ex.get_Emax(radical,bl_mode='constant')
     concs=list(ex_dF1.index)# This overwrites concs with the sorted list matching the dataframe order.
-    ex_dF2= ex.extract_cwise(' P1/2',conc,fnames,out=False,bl_mode=False)
+    ex_dF2= ex.extract_cwise(' P1/2',conc,fnames,out=False)
     
-    Fig,axe=subplots(figsize=(16,9))
+    
+    if ax==None: Fig,ax=subplots(figsize=(16,9))
     
     
     for i, E_max in enumerate(ex_dF1['values']):
         x= np.linspace(0,Plim)
         y= Enhancement(x,ex_dF1['values'].iloc[i],ex_dF2['values'].iloc[i])
         
-        axe.plot(x,y,label=concs[i])
-    axe.legend()
-    axe.set_title(radical)
+        ax.plot(x,y,label=concs[i])
+    ax.legend()
+    if title=='radical': ax.set_title(radical)
+    elif title: ax.set_title(title)
+    else: pass
         
-    return None
+    return
 
 def E_max_int(radical,out=False,plot=False,bl_mode='old'):
     

@@ -280,7 +280,8 @@ for k,radical in enumerate(radical_selection):
                T10_mean=T10_values[radical], #T10_values[radical]
                T1_field = 't_hyp',
                fix_zeta=None,
-               label=radical[:-4]#radical+r' |$T_{1,0} = $'+str(T10_values[radical])+' ms'
+               label=radical[:-4],#radical+r' |$T_{1,0} = $'+str(T10_values[radical])+' ms'
+               text=False
                )
     
 #%% find T_10
@@ -390,7 +391,7 @@ for ax in axes.reshape(-1)[4:6]:
 import signal_plot as sigp
 
 #sigp.signal_plot(new_radicals, bl_mode='on')
-sigp.signal_plot(['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old','4-Oxo-15N-TEMPO_old'], bl_mode='constant')
+sigp.signal_plot(['4-Amino-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old'], bl_mode='constant')
 
 #%% print ex_dF for all radicals
 
