@@ -294,6 +294,7 @@ def tile_plot_prc(radicals,passed_colors,prc_params,short_labels= None,abb=None,
                 
             elif param=='lf':
                 
+                print('lf determination uses B0 as T1 field')
                 ex_dF= ex.extract_cwise(' T1',conc_ul,fnames,out=False)
                 concs=list(ex_dF.index)
                 
@@ -302,12 +303,14 @@ def tile_plot_prc(radicals,passed_colors,prc_params,short_labels= None,abb=None,
                 #deprecated, use T_10_exp instead
                 #T1_0= prc.get_r(radical,concs,ex_dF['values'])[1]
                 
+                
                 if radical in list(ldp.T10_values.keys()):
                     T1_0_exp= ldp.T10_values[radical]
                 #else: continue
-                print(radical,'T1_0_mean =', T10_mean, sep='\t')
-                print(radical,'T1_0_exp =', T1_0_exp, sep='\t')
-                # deactivated as averaging was implemented
+            
+                # print(radical,'T1_0_mean =', T10_mean, sep='\t')
+                # print(radical,'T1_0_exp =', T1_0_exp, sep='\t')
+                
                 
                 
                 

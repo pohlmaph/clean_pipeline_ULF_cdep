@@ -35,7 +35,9 @@ def power_sweep_fit(radical,Plim,ax=None,title='radical'):
         x= np.linspace(0,Plim)
         y= Enhancement(x,ex_dF1['values'].iloc[i],ex_dF2['values'].iloc[i])
         
-        ax.plot(x,y,label=concs[i])
+        ax.plot(x,y,label=str(concs[i])+ ' mM')
+    ax.set_xlabel('Power in W')
+    ax.set_ylabel('Enhancement')    
     ax.legend()
     if title=='radical': ax.set_title(radical)
     elif title: ax.set_title(title)
@@ -43,7 +45,7 @@ def power_sweep_fit(radical,Plim,ax=None,title='radical'):
         
     return
 
-def E_max_int(radical,out=False,plot=False,bl_mode='old'):
+def E_max_int(radical,out=False,plot=False,bl_mode='constant'):
     
     if plot ==True: Fig,axe= subplots(figsize=(16,9))
     
@@ -54,15 +56,7 @@ def E_max_int(radical,out=False,plot=False,bl_mode='old'):
         return y 
     E_max_int.func=func
     
-    if radical.find('old')!=-1 and bl_mode != 'off':
-        blc= 'on'    
-    else: blc ='off'
-    #if radical.find('old')!=-1 and old==False: continue # omits old data    
-    if bl_mode=='on': blc='on' 
-    
-    fnames,conc=ex.load_files(radical)
-    
-    ex_dF= ex.extract_cwise(' E_max',conc,fnames,out=False,bl_corr=blc)
+    ex_dF= ex.get_Emax(radical,bl_mode=bl_mode)
     concs=list(ex_dF.index)# This overwrites concs with the sorted list matching the dataframe order.
     exp_val=list(ex_dF['values'])
     

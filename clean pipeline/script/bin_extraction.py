@@ -205,6 +205,8 @@ def extract_cwise(pname,concs,filenames,out=False,bl_corr='on',save=False,signal
             I_vals= [value * b for value, b in zip(ex_dF['values'], bls)]
             extract_cwise.I_vals=I_vals
             
+    # TODO: embedd sweep variable correction factor for x1, x2,x3 and        
+            
     if save==True:    
         if pname==' P1/2': ex_dF.to_csv(process_dir+ "\\ex_cwise_P_12.csv",sep='\t')
         elif pname !=' P_1/2':ex_dF.to_csv(process_dir+ "\\ex_cwise_{pname}.csv",sep='\t')
@@ -216,7 +218,7 @@ def extract_cwise(pname,concs,filenames,out=False,bl_corr='on',save=False,signal
     return ex_dF
     
 
-def get_Emax(radical,bl_mode='old',bl_constant=23):
+def get_Emax(radical,bl_mode='old',bl_constant=23,bl_scale=True):
     
     ## condtions relevant only if bl_mode = 'old':
         
@@ -231,9 +233,23 @@ def get_Emax(radical,bl_mode='old',bl_constant=23):
     elif bl_mode=='off': blc='off'
     elif bl_mode== 'constant': blc= 'constant'
     else: print(f'unknown kw bl_mode={bl_mode} was passed')
+    
     fnames,conc_ul=load_files(radical)# loads the file
+    
+    x1_dF= extract_cwise(' x1',conc_ul,fnames,out=False,)
+    scale_list=['4-Oxo-15N-TEMPO_old','4-Amino-15N-TEMPO_old','4-Oxo-14N-TEMPO_old']
+
+    if radical in scale_list and bl_scale==True: 
+        Bp_ratio= np.average(x1_dF['values'])/1.91 # averaged Bp for nitroxides-> correct for Bp change 
+        
+        bl_constant= bl_constant*Bp_ratio
+        
+        print(f'baseline was scaled to Bp for {radical}') 
+    else: print(f'baseline was not scaled to Bp for {radical}') 
+    
     ex_dF= extract_cwise(' E_max',conc_ul,fnames,out=False,bl_corr=blc,bl_constant=bl_constant)
     
+   
     return ex_dF
     
     

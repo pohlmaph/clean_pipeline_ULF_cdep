@@ -16,8 +16,8 @@ def pit(ax,param,x,y,yerror=None,linestyle='-',title=None,**kwargs):#plot in til
     #                default is None, deactivating the errorbars
 
             
-            if title: ax.set_title(title)
-            else:     ax.set_title(param)
+            if title: ax.set_title(title,fontsize=13)
+            else:     ax.set_title(param,fontsize=13)
             
             
             ax.set_xlabel('concentration in mM')

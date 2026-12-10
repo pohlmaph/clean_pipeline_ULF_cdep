@@ -48,6 +48,7 @@ import pandas
 
 from matplotlib.pyplot import subplots
 from matplotlib.pyplot import Figure
+from matplotlib import pyplot
 
 #%% set user defined initial parameters 
 
@@ -75,13 +76,13 @@ raw_dir,process_dir,parent=ex.get_paths() #returns file paths for all folders to
 radical_path, fnames, concs,parameters = ex.load_single_file()
 radicals=ex.get_radicals()
 
-radicals=ex.sort_radicals(True,False,radicals)# args: old,new,radicals 
+radicals=ex.sort_radicals(False,True,radicals)# args: old,new,radicals 
 # this allows you to use subsets of radical datasets, consisting of 1st generation, 2nd generation or both 
 #cp and Oxo only exist in new generation 
 
 # loads these groups in the MAIN wordspace in case you want to manually adress them
-#old_radicals=ex.get_old_radicals(radicals)
-#new_radicals=ex.get_new_radicals(radicals)
+old_radicals=ex.get_old_radicals(radicals)
+new_radicals=ex.get_new_radicals(radicals)
 
 #%% storage for code lines to remove radicals from the list
 # caution: some downstream functionalities  or T10-averaging require all radicals
@@ -104,7 +105,7 @@ skip_radicals= ['4-Amino-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Hydroxy-14N-TEM
 #         print(radicals.pop(radicals.index(radical)))
 #print("popped:",custom_radicals.pop(radicals.index('4-Hydroxy-14N-TEMPO_old')))
 
-#custom_radicals=['4-Oxo-14N-TEMPO','4-Amino-15N-TEMPO','14N-TEMPO']
+custom_radicals=['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old']
 #radicals=['Oxo71-Trityl']
 #%%
 #radicals=custom_radicals
@@ -132,9 +133,9 @@ prc_params = ['r1','r2','r1bar','r2bar',' P1/2','cc','smaxzeta','lf']
 #
 
 #plots all parameters as they are into 3x2 plot
-#axes_raw=tpp.tile_plot_raw(radicals,parameters,ldp.spider_colors,old=True,bl_mode='on')
-#axes_raw[3].set_ylim(-250,0)
-    # returns the axes so you can modify from the console
+axes_raw=tpp.tile_plot_raw(radicals,parameters,ldp.spider_colors,old=True,bl_mode='constant')
+axes_raw[3].set_ylim(-250,0)
+    #returns the axes so you can modify from the console
 
 #axes[3].set_ylim(-300,0)
 
@@ -159,10 +160,6 @@ axes_prc[1][2].set_ylim(-200,0)
 
 # nice to produce publication-ready plots.
 
-#needs to be updated
-# check label positions 
-# for some reason norm_to does not change the plot
-
 
 import spider_plot as spp
 #short_labels=['A-14','A14o','O-15N-o','O-15N-o']
@@ -170,7 +167,16 @@ short_labels=ldp.gen_short_labels(radicals,old=True)
 long_names=[radical[:-4] for radical in radicals]
 
 #short_labels=['NH2-14','NH2-15N','Oxo-14N','Oxo-15N', 'TEMPO','Hydroxy']
-spp.spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1'],norm_to=0,target_conc=1.0)
+spp.spider_plots(radicals,
+                 short_labels,
+                 bl_mode='constant',
+                 sel_params=[' E_max', ' P1/2',' b1', ' T1'],
+                 norm_to=0,
+                 target_conc=1.0,
+                 exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Amino-15N-TEMPO_old','4-Oxo-15N-TEMPO_old']#'4-Amino-15N-TEMPO_old'
+                 )
+
+
 #%% heatmap
 import heatmap_2 as hm
 
@@ -183,14 +189,16 @@ dF_abs,dF_norm=hm.generate_dF(radicals,
                               sel_params=[' E_max', ' P1/2',' b1', ' T1',' T2'],
                               norm_to= 0,
                               target_conc=1.0,
-                              exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old'],
-                              bl_mode=bl_glob,
+                              exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Amino-15N-TEMPO_old'],
+                              bl_mode='constant',
+                              bl_scale=False,
+                              exclude_rules={'4-Hydroxy-14N-TEMPO_old':-1}
                               )
 hm.plot_mosaic_heatmap(dF_abs,dF_norm,
                        absolute=True,
                        target_conc=1.0,
                        cmap="coolwarm",
-                       figsize=None,#
+                       figsize=None,
                        show_values=True,
                        fmt_norm=".3g",
                        fmt_abs=".3g",
@@ -221,7 +229,7 @@ ccp.cc_plot(radicals)
 
 import fit_cf as fcf
 
-radical_selection=['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old' ]
+radical_selection=['4-Oxo-14N-TEMPO_old','14N-TEMPO_old',]#'4-Oxo-15N-TEMPO_V-1','4-Amino-15N-TEMPO_old'
 
 
 
@@ -238,12 +246,13 @@ T10_values={'4-Oxo-14N-TEMPO_old': 2787.4,#2725,
             '4-Hydroxy-14N-TEMPO_old':2683.6,# same as TEMPO as Bp is close
             '4-Oxo-15N-TEMPO_old':2764.5,
             'Oxo71-Trityl':2787.4,
+            '4-Oxo-15N-TEMPO_V-1':2764.5,
             } # same as Amino-15N-TEMPO #2305}
 
 #alternative location, both working
 #T10_values= ldp.T10_values 
 
-c_offset_list=[0,0,0]
+c_offset_list=[0,0,0,0]
 
 #for bl_mode in ['constant','on','off']:
 exclude=True
@@ -252,9 +261,9 @@ bl_mode='constant'
 
 Fig,axe=subplots(figsize=(9,5),dpi=300)
 Fig2,axe2=subplots(figsize=(9,5),dpi=300)
-Fig2.suptitle('saturation factors')
+Fig2.suptitle('maximum saturation factors')
 
-Fig3,axes3= subplots(1,3,figsize=(12,4), dpi=300,sharey=True)
+Fig3,axes3= subplots(1,2,figsize=(10,4), dpi=300,sharey=True)
 axes3=axes3.reshape(-1)
 
 
@@ -268,6 +277,7 @@ for k,radical in enumerate(radical_selection):
                Power=2,
                bl_mode=bl_mode,
                bl_constant=23,
+               bl_scale=False,
                radicals=radicals,
                passed_color=passed_colors[k],
                exclude =exclude,
@@ -331,7 +341,7 @@ fem.fit_Emax('4-Amino-15N-TEMPO_old',isotope=15,N_relax=False)
 
 import Kais_data as Kd
 
-dF=Kd.plot_pool_data(radicals,bl_mode='on')
+dF=Kd.plot_pool_data(radicals,bl_mode='constant',exclude_radicals=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old'])
 
 Fig,axe=subplots(figsize=(16,9),dpi=300)
 dF.columns
@@ -390,23 +400,29 @@ for ax in axes.reshape(-1)[4:6]:
 #%%
 import signal_plot as sigp
 
+
+
 #sigp.signal_plot(new_radicals, bl_mode='on')
-sigp.signal_plot(['4-Amino-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old'], bl_mode='constant')
+sigp.signal_plot(radicals, bl_mode='constant',bl_scale=True)#['4-Amino-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old']
 
 #%% print ex_dF for all radicals
 
-Fig,axe= subplots(figsize=(16,9))
+# Fig,axe= subplots(figsize=(16,9))
 
-axe.plot()
+# axe.plot()
 
-for radical in radicals: #['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TEMPO_old' ]: 
+new_list=[]
+for radical in radicals:#['4-Oxo-15N-TEMPO','4-Amino-15N-TEMPO','14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old']: 
     
     fnames,concs= ex.load_files(radical)
-    dF= ex.extract_cwise(' E_max',concs,fnames,out=False,bl_corr='on')
-    concs=
-    #print(radical, dF['values'].loc[1.0])
+    dF= ex.extract_cwise(' P1/2',concs,fnames,out=False,bl_corr='off')
+    concs=dF.index
     
-    axe.plot()
+    if 1 in concs:
+        print(radical, dF['values'].loc[1.0])
+    
+    
+    #axe.plot()
     
 
     # dF2=ex.extract_cwise(' T1',concs,fnames,out=False,bl_corr='on')
@@ -425,7 +441,7 @@ for radical in radicals: #['4-Oxo-14N-TEMPO_old','4-Amino-15N-TEMPO_old','14N-TE
     
 #    print('x1= '+str(dF['values'].loc[2.0]))
     
-#%% 3D plot using plotly
+#%% 3D plot using plotly or mpl 
 
 #TODO: get raw data from MPI as csv file and integrate
 
@@ -436,7 +452,26 @@ pio.renderers.default='browser'
 
 Fig_ratio,axe_ratio=subplots(figsize=(16,9))
 
-for radical in radicals:
+for radical in ['14N-TEMPO_old']:
     print(radical)
-    ecp.ECP_plot(radical,ax=axe_ratio)
+    ecp.ECP_plot(radical,use_plotly=False,plot_ratio=True)
     
+#%%
+from matplotlib import pyplot as plt 
+import max_iterator as mi
+Fig,axe=subplots(figsize= (16,9),dpi=300)
+for k,radical in enumerate(['4-Oxo-14N-TEMPO_old','14N-TEMPO_old']):
+    
+    mi.find_c_opt(radical,ax=axe,passed_color=ldp.color_dict[radical])
+#plt.rcParams.update({"font.size": 20})
+
+#%% paper figures
+
+import Paper_figures as ppf 
+import layout as lo
+
+Fig =ppf.Fig_lf(radicals,)
+
+lo.set_figure_fontsize(Fig, 13,scale_text=False,legend_fs=12)
+
+

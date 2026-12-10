@@ -69,8 +69,10 @@ def fit_cf(radical,
            ax=None,
            ax2=None,
            ax3=None,
-           bl_mode='old',
+           
+           bl_mode='constant',
            bl_constant=23,
+           bl_scale=True,
            exclude=True,
            radicals=None,
            passed_color='blue',
@@ -91,7 +93,8 @@ def fit_cf(radical,
     
     if radical in skip_radicals: 
         print(radical+ ' was skipped' )
-        return
+        perc=None
+        return ax,perc
     print(radical)
     #print('Nitrogen relaxation N_relax= ',N_relax, sep='\t')
     #print('plot guess data (guess) ', guess, sep='\t') 
@@ -114,14 +117,16 @@ def fit_cf(radical,
     T1s=ex_dF['values']
     #T1_0= prc.get_r(radical,concs,ex_dF['values'])[1]
     
-    ex_dF2=ex.get_Emax(radical,bl_mode=bl_mode,bl_constant=23)
+    ex_dF2=ex.get_Emax(radical,bl_mode=bl_mode,bl_constant=23,bl_scale=bl_scale)
     E_max=list(ex_dF2['values'])
     
     if T10_mean==None:
         T10_mean= cf.get_mean_T10(radicals)[1]
-    #print(T10_mean)
+        print('T10_mean was taken from averaged 1/T1 fit offset')
     smz=cf.get_smaxzeta(T1s,T10_mean,E_max,T10_mean=False,radicals=radicals)
     lf=cf.get_smaxzeta.lf
+    
+    fit_cf.lf=dict(zip(concs,lf))
     
     if exclude==True:
         if radical== '4-Hydroxy-14N-TEMPO_old': 
@@ -159,7 +164,7 @@ def fit_cf(radical,
     #raw data
     #p2.pit(ax,param,concs,smz,label=radical,color=passed_color)
     #p2.pit(ax,param,concs,smz,label=radical,color=passed_color,)
-    ax.scatter(concs,smz,marker='o',color=passed_color,s=20,label=label)
+    ax.scatter(concs,smz,marker='o',color=ldp.color_dict[radical],s=20,label=label)
     
     #print(radical)
     #function selection
@@ -188,7 +193,7 @@ def fit_cf(radical,
     
     y_guess= [predict_smaxzeta(c,*guess) for c in concs]  
     if guess==True: 
-        p2.pit(ax,param,concs,y_guess,label=radical+'_guess',color=passed_color,alpha=0.5)
+        p2.pit(ax,param,concs,y_guess,label=radical+'_guess',color=ldp.color_dict[radical],alpha=0.5)
     
     #fitting step
     
@@ -209,12 +214,12 @@ def fit_cf(radical,
     
     #print('zero_value:',   Y[0])
     
-    p2.pit(ax,param,plot_concs,Y,color=passed_color,alpha=0.5,**kwargs)
-    p2.pit(ax,param,10-x_offset,params[-1],yerror= errors[-1],linestyle=None,color=passed_color)#plot errorbars
-    if show_cf==True: ax.scatter(10-x_offset,params[-1],s=60,color=passed_color,marker="X")# mark cf center value
+    p2.pit(ax,param,plot_concs,Y,color=ldp.color_dict[radical],alpha=0.5,**kwargs)
+    p2.pit(ax,param,10-x_offset,params[-1],yerror= errors[-1],linestyle=None,color=ldp.color_dict[radical])#plot errorbars
+    if show_cf==True: ax.scatter(10-x_offset,params[-1],s=60,color=ldp.color_dict[radical],marker="X")# mark cf center value
     ax.set_ylim(0.1,0.4)
     ax.set_xlim(0,10.5)
-    ax.set_ylabel(r'$s_{max}\cdot\zeta$')
+    ax.set_ylabel(r'$s_{max}\cdot\zeta$',fontsize=13)
     ax.legend(loc='lower right')
     
     ax.text(9.8,0.27,'estimated\ncoupling\nfactors',fontsize=7,ha='center')
@@ -233,8 +238,11 @@ def fit_cf(radical,
     if ax2==None:
         Fig2,ax2 =subplots(figsize=(16,9))
     
-    ax2.plot(plot_concs,Y2,color=passed_color)
-    ax2.scatter(concs,y2,marker='o',color=passed_color,s=20,label=label)
+    ax2.plot(plot_concs,Y2,color=ldp.color_dict[radical])
+    ax2.scatter(concs,y2,marker='o',color=ldp.color_dict[radical],s=20,label=label)
+    
+    ax2.set_ylabel(r'$s_{max}$')
+    ax2.set_xlabel('concentration in mM')
     ax2.legend(fontsize=8)
     
     

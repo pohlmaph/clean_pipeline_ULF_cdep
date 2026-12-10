@@ -35,7 +35,14 @@ import processing_functions as prc
 
 #short_labels=['NH2-14','NH2-14N']
 
-def spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1'], absolute= False, norm_to= -3,target_conc=2.0,bl_mode='old'):
+def spider_plots(radicals,
+                 short_labels,
+                 sel_params=[' E_max', ' P1/2',' b1', ' T1'],
+                 absolute= False,
+                 norm_to= -3,
+                 target_conc=2.0,
+                 bl_mode='constant',
+                 exclude_rad=None):
 
     Fig_spider,axe_spider= subplots(2,2,figsize=(14,14),subplot_kw={'projection': 'polar'}) 
     axes_spider=axe_spider.reshape(-1)
@@ -71,7 +78,10 @@ def spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1
     #print("normalized to TEMPO: ")
     #print(hb_dF_norm) 
     
-    
+    def norm(value,baseline_val):
+        if value: norm=value/baseline_val
+        else: norm=None
+        return norm
     
     dF=pd.DataFrame(index=short_labels)
     i=0
@@ -93,8 +103,17 @@ def spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1
             #exception until r1 is correctly implemented  -> updated!
             
             if polygon==' E_max':
-                ex_dF=ex.get_Emax(radical,bl_mode='old')
-                values.append(ex_dF['values'].loc[target_conc])
+                if exclude_rad:
+                    if radical in exclude_rad: 
+                        values.append(None)
+                    else: 
+                        ex_dF=ex.get_Emax(radical,bl_mode='constant')     
+                        values.append(ex_dF['values'].loc[target_conc])
+                else: values.append(ex_dF['values'].loc[target_conc])
+                              
+                
+                
+                
                 
             elif polygon==' T1': 
                 
@@ -110,8 +129,15 @@ def spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1
             k=k+1
         values.append(values[0])# duplicate first item to close the circle (specialty of polar plots )
         
+        
         if absolute == False: 
-            values_norm=[value/values[norm_to-1] for value in values]
+            
+            # Scale dynamically based on norm_to index
+            baseline_val = values[norm_to]
+            
+            values_norm = [norm(value,baseline_val) for value in values]
+            
+            #values_norm=[value/values[norm_to-1] for value in values]
         
         dF[polygon]=values_norm[:-1]
        # print(dF)
@@ -141,13 +167,15 @@ def spider_plots(radicals,short_labels,sel_params=[' E_max', ' P1/2',' b1', ' T1
         # all in one plot
         
         #has to be normalized anyway
-        values_norm= [value/values[norm_to-1] for value in values]
-        axe_spider_2.plot(angles,values_norm, label=par_names[i],linewidth=3, color=spider_colors[i])
+        baseline_val = values[norm_to]
+        
+        values_norm = [norm(value,baseline_val) for value in values]
+        axe_spider_2.plot(angles,values_norm, label=par_names[i],linewidth=3, color=spider_colors[i],marker='o')
         axe_spider_2.set_thetagrids([angle*(360/(2*pi)) for angle in angles][:-1],labels,fontsize=20)
         axe_spider_2.tick_params(axis='x', pad=40) 
         
         labels_obj = axe_spider_2.get_xticklabels()
-        print(labels_obj)
+        #print(labels_obj)
         # 1st label left-aligned
         labels_obj[0].set_horizontalalignment('left')
         

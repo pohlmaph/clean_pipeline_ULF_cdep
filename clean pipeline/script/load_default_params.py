@@ -17,11 +17,14 @@ T10_values={'4-Oxo-14N-TEMPO_old': 2787.4,#2725,
             '4-Amino-15N-TEMPO': 2764.5,
             '4-Hydroxy-14N-TEMPO_old':2683.6,# same as TEMPO as Bp is close
             '4-Oxo-15N-TEMPO_old':2764.5,# same as Amino-15N-TEMPO #2305
-            'Oxo71-Trityl':2787.4,} # same as Amino-15N-TEMPO #2305}
+            'Oxo71-Trityl':2787.4,
+            '4-Oxo-15N-TEMPO_V-1':2764.5,} # same as Amino-15N-TEMPO #2305}
 
 
 #%% standard user input lists 
 prc_params = ['r1','r2','r1bar','r2bar',' P1/2','cc','smaxzeta']
+
+skip_radicals= ['4-Amino-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Amino-15N-TEMPO_old']
 #%% colors 
 
 import matplotlib.pyplot as plt
@@ -32,6 +35,13 @@ mpl_colors = prop_cycle.by_key()['color']
 #defining some colors that are projector-proof and accessible for color-blind people -> publication ready
 spider_colors=['#eba750','#a740bc','#408dbc','#40bcaa','grey','black']+mpl_colors
 
+color_dict={ '14N-TEMPO_old': '#eba750',
+             '4-Amino-14N-TEMPO_old': '#a740bc',
+             '4-Amino-15N-TEMPO_old': '#408dbc',
+             '4-Hydroxy-14N-TEMPO_old': '#40bcaa',
+             '4-Oxo-14N-TEMPO_old': 'grey',
+             '4-Oxo-15N-TEMPO_old': 'black',
+             '4-Oxo-15N-TEMPO_V-1':'red'}
 
 # A typical problem is that the number of radicals exceeds the number of colors, typically resulting in an index error during plotting
 #print(len(radicals))

@@ -36,7 +36,7 @@ mass_dict= {'Amino-14N-TEMPO_3_26': 171.1,
              
              }
 
-def plot_pool_data(radicals,bl_mode='old'):
+def plot_pool_data(radicals,bl_mode='old',exclude_radicals=None):
     
     filename = glob('*.csv')[0]
     
@@ -59,8 +59,12 @@ def plot_pool_data(radicals,bl_mode='old'):
     for k,Kradical in enumerate(dF['Radical']):
         
         if Kradical in ['M4','M6']:
-            color='blue'
-        else:color='black'
+            color2='blue'
+        else:color2='black'
+        
+        if Kradical in ['M4']:
+            color1='blue'
+        else:color1='black'
         
         
         #axe0
@@ -69,8 +73,9 @@ def plot_pool_data(radicals,bl_mode='old'):
         yerr=dF['E_max_err'][k]
         xerr=None
         
-        axe[0].scatter(x,y,s=20,color=color)
-        axe[0].errorbar(x,y,yerr=yerr,color= color)
+        
+        axe[0].scatter(x,y,s=20,color=color1)
+        axe[0].errorbar(x,y,yerr=yerr,color= color1)
         axe[0].text(x,y+2,dF['Radical'][k])
         
         #axe[1]
@@ -79,17 +84,14 @@ def plot_pool_data(radicals,bl_mode='old'):
         xerr=dF['lw_err'][k]
         yerr=dF['P_12_err'][k]
         
-        axe[1].scatter(x,y,s=20,color=color)
-        axe[1].errorbar(x,y,xerr=xerr,yerr=yerr,color=color)
+        axe[1].scatter(x,y,s=20,color=color2)
+        axe[1].errorbar(x,y,xerr=xerr,yerr=yerr,color=color2)
         axe[1].text(x,y+0.2,dF['Radical'][k])
         
     #our data    
     
     for radical in radicals:
-        
-        # some conditions that were not ruled globally yet.. 
-        
-        
+       
         
         if radical.find('15N') != -1: color='purple'
         else: color ='red'
@@ -99,7 +101,7 @@ def plot_pool_data(radicals,bl_mode='old'):
         ## axe 0
         
         #extracts data from multiple csv_files into one single iterable dataFrame: ex_dF
-    
+        
         fnames,conc_ul=ex.load_files(radical)# loads the file
         ex_dF= ex.get_Emax(radical,bl_mode=bl_mode)
         concs=list(ex_dF.index)# This overwrites concs with the sorted list matching the dataframe order.
@@ -112,13 +114,14 @@ def plot_pool_data(radicals,bl_mode='old'):
         xerr=None
         
         #print(yerr)
+       
+        if radical not in exclude_radicals: 
+            axe[0].scatter(x,y,color=color,s=30)
+            axe[0].text(x,y+2,ldp.name_dict[radical] ,color=color)
+            axe[0].errorbar(x,y,xerr=xerr,yerr=yerr,color=color)
         
-        axe[0].scatter(x,y,color=color,s=30)
-        axe[0].text(x,y+2,ldp.name_dict[radical] ,color=color)
-        axe[0].errorbar(x,y,xerr=xerr,yerr=yerr,color=color)
-        
-        axe[0].set_ylabel(r'$\mathrm{E_{max}}$')
-        axe[0].set_xlabel('Molar mass in g/mol')
+        axe[0].set_ylabel(r'$\mathrm{E_{max}}$',fontsize=20)
+        axe[0].set_xlabel('Molar mass in g/mol',fontsize=20)
         
         #axe1
         
@@ -146,8 +149,8 @@ def plot_pool_data(radicals,bl_mode='old'):
         axe[1].hlines(y,0,x,color=color,alpha=0.2)
         
         axe[1].set_xlim(20,140)
-        axe[1].set_ylabel(r'$\mathrm{P_{1/2}}$')
-        axe[1].set_xlabel(r'linewidth/b1 in $\mu T$')
+        axe[1].set_ylabel(r'$\mathrm{P_{1/2}}$',fontsize=20)
+        axe[1].set_xlabel(r'linewidth/b1 in $\mu T$',fontsize=20)
         
     #print(lw_values)
     #print(P12_values)

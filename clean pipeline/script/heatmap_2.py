@@ -13,7 +13,7 @@ import bin_extraction as ex
 import processing_functions as prc
 
 def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' T1', ' T2'], 
-                norm_to=-1, exclude_rules=None, target_conc=2.0,exclude_rad=None,bl_mode='old'):
+                norm_to=-1, exclude_rules=None, target_conc=2.0,exclude_rad=None,bl_mode='old',bl_scale=False):
     """
     Generate absolute and normalized DataFrames dynamically.
     
@@ -52,7 +52,7 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
                     r_val, _, _ = prc.get_r(radical, concs, ex_dF['values'], plot=False, exclude=exclude_val)
                     values_abs.append(r_val)
                 elif param == ' E_max':
-                    ex_dF=ex.get_Emax(radical,bl_mode=bl_mode)
+                    ex_dF=ex.get_Emax(radical,bl_mode=bl_mode,bl_scale=bl_scale)
                     values_abs.append(ex_dF['values'].loc[target_conc])
                 else: 
                     values_abs.append(ex_dF['values'].loc[target_conc])
