@@ -76,7 +76,7 @@ raw_dir,process_dir,parent=ex.get_paths() #returns file paths for all folders to
 radical_path, fnames, concs,parameters = ex.load_single_file()
 radicals=ex.get_radicals()
 
-radicals=ex.sort_radicals(False,True,radicals)# args: old,new,radicals 
+radicals=ex.sort_radicals(True,False,radicals)# args: old,new,radicals 
 # this allows you to use subsets of radical datasets, consisting of 1st generation, 2nd generation or both 
 #cp and Oxo only exist in new generation 
 
@@ -186,7 +186,7 @@ import heatmap_2 as hm
 long_names=[radical[:-4] for radical in radicals]
 dF_abs,dF_norm=hm.generate_dF(radicals,
                               long_names,
-                              sel_params=[' E_max', ' P1/2',' b1', ' T1',' T2'],
+                              sel_params=[' P1/2',' b1', ' T1', ' T2',' E_max',' cf',' se_rate'],
                               norm_to= 0,
                               target_conc=1.0,
                               exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Amino-15N-TEMPO_old'],
@@ -194,7 +194,7 @@ dF_abs,dF_norm=hm.generate_dF(radicals,
                               bl_scale=False,
                               exclude_rules={'4-Hydroxy-14N-TEMPO_old':-1}
                               )
-hm.plot_mosaic_heatmap(dF_abs,dF_norm,
+fig,axe=hm.plot_mosaic_heatmap(dF_abs,dF_norm,
                        absolute=True,
                        target_conc=1.0,
                        cmap="coolwarm",
@@ -204,8 +204,9 @@ hm.plot_mosaic_heatmap(dF_abs,dF_norm,
                        fmt_abs=".3g",
                        vmin=0.7,
                        vmax=1.3,
-                       par_names=[r'$\mathrm{E_{max}}$',r'$\mathrm{P_{1/2}}$','b1',r'$\mathrm{r_1}$',r'$\mathrm{r_2}$']
+                       par_names=[r'$\mathrm{P_{1/2}}$','FWHM',r'$\mathrm{r_1}$',r'$\mathrm{r_2}$',r'$\mathrm{E_{max}}$',r'$\zeta$', r'$\frac{w_H}{w_e}$']
                        )
+fig.savefig('heatmap_large.svg',bbox_inches='tight',transparent=True)
 # print(dF_abs)
 # print(dF_norm)
 
@@ -274,7 +275,7 @@ for k,radical in enumerate(radical_selection):
                ax=axe,
                ax2=axe2,
                ax3=axes3[k],
-               Power=2,
+               Power=None,
                bl_mode=bl_mode,
                bl_constant=23,
                bl_scale=False,
@@ -345,9 +346,12 @@ dF=Kd.plot_pool_data(radicals,bl_mode='constant',exclude_radicals=['4-Amino-14N-
 
 Fig,axe=subplots(figsize=(16,9),dpi=300)
 dF.columns
-axe.scatter(dF['MW'],dF['f'])
+x=dF['MW']
+y= dF['Zeta_smax']
+axe.errorbar(x,y,yerr=dF['zs_err'],linestyle=' ')
+axe.scatter(x,y)
 for k,radical in enumerate(dF['Radical']):
-    axe.text(dF['MW'][k],dF['f'][k]+0.01,dF['Radical'][k])
+    axe.text(x[k],y[k]+0.01,dF['Radical'][k])
 #%% fixed_power_plot
 
 import fixed_P_plot as fpp
@@ -454,7 +458,7 @@ Fig_ratio,axe_ratio=subplots(figsize=(16,9))
 
 for radical in ['14N-TEMPO_old']:
     print(radical)
-    ecp.ECP_plot(radical,use_plotly=False,plot_ratio=True)
+    ecp.ECP_plot(radical,use_plotly=True,plot_ratio=False)
     
 #%%
 from matplotlib import pyplot as plt 

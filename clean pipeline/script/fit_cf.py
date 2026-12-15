@@ -94,7 +94,8 @@ def fit_cf(radical,
     if radical in skip_radicals: 
         print(radical+ ' was skipped' )
         perc=None
-        return ax,perc
+        params=[None,None]
+        return ax,params, perc
     print(radical)
     #print('Nitrogen relaxation N_relax= ',N_relax, sep='\t')
     #print('plot guess data (guess) ', guess, sep='\t') 
@@ -290,5 +291,5 @@ def fit_cf(radical,
     concs=list(concs)
     
     #ax3.vlines([1,2],[Y2[plot_concs.index(1.0)],Y2[plot_concs.index(2.0)]],[lf[concs.index(1.0)],lf[concs.index(2.0)]])
-    return ax, perc
+    return ax,params, perc
     

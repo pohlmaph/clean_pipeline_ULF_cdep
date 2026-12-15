@@ -11,8 +11,11 @@ import matplotlib.pyplot as plt
 
 import bin_extraction as ex
 import processing_functions as prc
+import fit_cf as fcf
+import load_default_params as ldp
 
-def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' T1', ' T2'], 
+
+def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' T1', ' T2',' cf',' se_rate'], 
                 norm_to=-1, exclude_rules=None, target_conc=2.0,exclude_rad=None,bl_mode='old',bl_scale=False):
     """
     Generate absolute and normalized DataFrames dynamically.
@@ -39,6 +42,30 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
             ex_dF = ex.extract_cwise(param, conc_ul, fnames,out=False,bl_corr='on')
             concs = list(ex_dF.index)
             
+            if param in [' cf',' se_rate']:
+            
+                ax,params,perc= fcf.fit_cf(radical,
+                            
+                            bl_mode=bl_mode,
+                            bl_constant=23,
+                            bl_scale=bl_scale,
+                            
+                            passed_color=ldp.color_dict[radical],
+                            exclude =True,
+                            guess=False,
+                            N_relax =False,
+                            
+                            skip_radicals=exclude_rad,
+                            show_cf=False,
+                            T10_mean=ldp.T10_values[radical], #T10_values[radical]
+                            T1_field = 't_hyp',
+                            fix_zeta=None,
+                            label=radical[:-4],#radical+r' |$T_{1,0} = $'+str(T10_values[radical])+' ms'
+                            text=False
+                            )
+            
+            
+            
             
             # Dynamic exclusion rule lookup
             exclude_val = exclude_rules.get(radical, None)
@@ -54,12 +81,23 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
                 elif param == ' E_max':
                     ex_dF=ex.get_Emax(radical,bl_mode=bl_mode,bl_scale=bl_scale)
                     values_abs.append(ex_dF['values'].loc[target_conc])
+                elif param ==' cf':
+                    
+                        values_abs.append(params[-1])
+                elif param ==' se_rate':
+                        pvalue= params[0]
+                        if pvalue:
+                            pvalue= params[0]*6
+                        values_abs.append(pvalue)# n is currently set to 6 as only 14N are in the game-> adapt for 15N 
+                    
+                    
                 else: 
                     values_abs.append(ex_dF['values'].loc[target_conc])
                     # print(ex_dF['values'].loc[target_conc])
                     # print(concs)
+                
             if exclude_rad:
-                if radical in exclude_rad and param==' E_max':
+                if radical in exclude_rad and param in [' E_max']:
                     values_abs[-1]=None
         
         # Scale dynamically based on norm_to index
@@ -187,7 +225,7 @@ def plot_mosaic_heatmap(
             max(4, n_rows * 1.0)
         )
 
-    fig, ax = plt.subplots(figsize=figsize)
+    fig, ax = plt.subplots(figsize=figsize,dpi=300)
 
     # ---------------------------------------------------------
     # Title
