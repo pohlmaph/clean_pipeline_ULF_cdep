@@ -33,18 +33,7 @@ def fit_Emax(radical,isotope=15,N_relax=False,fix_zeta=None,bl_mode='old'):
     #Note: conc_ul here is in the order of the filenames- i.e. an unordered list
     #it has to be that way- otherwise filenames and concentrations are not aligned anymore
     # ordering happens in extract_cwise, when the values extracted from the filenames and concentrations are linked in a dataFrame
-    #__________________________________________________________________
-    ## condtions relevant only if bl_mode = 'old':
-      
-    if radical.find('old')!=-1 and bl_mode!= 'off':
-        blc= True
-       # print( f"baseline_correction enabled for {radical}")
-    else: blc =False
-    
-    
-    if bl_mode=='on': blc=True
-    else: pass
-    #_______________________________________________________________
+   
     
     ex_dF= ex.extract_cwise(' T1',conc_ul,fnames,out=False)
     concs=list(ex_dF.index)
@@ -60,7 +49,7 @@ def fit_Emax(radical,isotope=15,N_relax=False,fix_zeta=None,bl_mode='old'):
         T1=1/T1_inv
         return T1
     
-    ex_dF2=ex.extract_cwise(' E_max',conc_ul,fnames,out=False,bl_corr=blc)
+    ex_dF2=ex.get_Emax(radical,bl_mode='constant',bl_scale=False)
     y_raw=list(ex_dF2['values'])
     x_raw=concs
     
@@ -72,8 +61,8 @@ def fit_Emax(radical,isotope=15,N_relax=False,fix_zeta=None,bl_mode='old'):
     
     def E_max_func(c,b,T10,zeta):
         
-        d=0.5
-        E_max= smaxzeta_func(c-d,b,zeta)*leakage_factor(T1(c-d),T10)*638.891
+        d=0.7
+        E_max= smaxzeta_func(c-d,b,zeta)*leakage_factor(T1(c),T10)*638.891
         
         return E_max
     
@@ -100,4 +89,6 @@ def fit_Emax(radical,isotope=15,N_relax=False,fix_zeta=None,bl_mode='old'):
     
     print(params)
     print(errors)
+    
+    return Fig,axe
         

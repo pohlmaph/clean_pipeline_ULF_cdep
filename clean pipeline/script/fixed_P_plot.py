@@ -45,9 +45,9 @@ def power_sweep_fit(radical,Plim,ax=None,title='radical'):
         
     return
 
-def E_max_int(radical,out=False,plot=False,bl_mode='constant'):
+def E_max_int(radical,out=False,plot=False,bl_mode='constant',axe=None):
     
-    if plot ==True: Fig,axe= subplots(figsize=(16,9))
+    if plot ==True and axe==None: Fig,axe= subplots(figsize=(16,9))
     
     def func(c,S,b,d):
         
@@ -56,14 +56,14 @@ def E_max_int(radical,out=False,plot=False,bl_mode='constant'):
         return y 
     E_max_int.func=func
     
-    ex_dF= ex.get_Emax(radical,bl_mode=bl_mode)
+    ex_dF= ex.get_Emax(radical,bl_mode=bl_mode,bl_scale=False)
     concs=list(ex_dF.index)# This overwrites concs with the sorted list matching the dataframe order.
     exp_val=list(ex_dF['values'])
     
     if plot ==True: axe.scatter(concs,exp_val,s=20)
     params,pcov=curve_fit(func,concs,exp_val,p0=[-155.49125959,0.79470354,-8.00616629])
     
-    x_opt= np.linspace(min(concs),max(concs))
+    x_opt= np.linspace(0.1,10.1)#(min(concs),max(concs))
     y_opt=func(x_opt,*params)
     
     if plot == True: axe.plot(x_opt,y_opt)

@@ -97,7 +97,7 @@ custom_radicals= radicals
 
 #skip_radicals is  passed to functions which require all radicals for some calculations but skip the given radicals for the final purpose
 
-skip_radicals= ['4-Amino-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Hydroxy-14N-TEMPO_old']
+skip_radicals= ['4-Oxo-15N-TEMPO_old','4-Hydroxy-14N-TEMPO_old']#'4-Amino-14N-TEMPO_old'
 #skip_radicals= ['4-Amino-15N-TEMPO', '3-Carboxy-14N-Proxyl','Oxo71-Trityl','4-Hydroxy-14N-TEMPO','4-Oxo-15N-TEMPO_3_26',]
 #skip_radicals=[]
 # for radical in radicals: 
@@ -176,7 +176,45 @@ spp.spider_plots(radicals,
                  exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Amino-15N-TEMPO_old','4-Oxo-15N-TEMPO_old']#'4-Amino-15N-TEMPO_old'
                  )
 
+#%% heatmap modified
 
+import heatmap_2_modified as hm2m
+long_names=[radical[:-4] for radical in radicals]
+dF_abs, dF_norm, dF_abs_err, dF_norm_err = hm2m.generate_dF(radicals,
+                              long_names,
+                              sel_params=[' P1/2',' b1', ' T1', ' T2',' E_max',' cf',' se_rate'],
+                              norm_to= 0,
+                              target_conc=1.0,
+                              exclude_rad=['4-Amino-14N-TEMPO_old','4-Hydroxy-14N-TEMPO_old','4-Oxo-15N-TEMPO_old','4-Amino-15N-TEMPO_old'],
+                              bl_mode='constant',
+                              bl_scale=False,
+                              exclude_rules={'4-Hydroxy-14N-TEMPO_old':-1}
+                              )
+fig,axe=hm2m.plot_mosaic_heatmap(dF_abs, dF_norm,
+                    df_abs_err=dF_abs_err, df_norm_err=dF_norm_err,
+                    absolute=True,
+                    err_mode='perc',
+                    auto_text_color=False,
+                    set_text_color='black',
+                    target_conc=1.0,
+                    cmap="coolwarm",
+                    figsize=None,
+                    show_values=True,
+                    fmt_norm=".3g",
+                    fmt_abs=".3g",
+                    norm_fontsize=6,
+                    abs_fontsize=7,
+                    vmin=0.7,
+                    vmax=1.3,
+                    par_names=[r'$\mathrm{P_{1/2}}$','FWHM',r'$\mathrm{r_1}$',r'$\mathrm{r_2}$',r'$\mathrm{E_{max}}$',r'$\zeta$', r'$\frac{w_H}{w_e}$']
+                    )
+
+fig.savefig('heatmap_mod_large.svg',bbox_inches='tight',transparent=True)
+
+
+fig.subplots_adjust(wspace=0.1)
+axe.margins(0.1,0.1)
+#fig.tight_layout()
 #%% heatmap
 import heatmap_2 as hm
 
@@ -230,7 +268,7 @@ ccp.cc_plot(radicals)
 
 import fit_cf as fcf
 
-radical_selection=['4-Oxo-14N-TEMPO_old','14N-TEMPO_old',]#'4-Oxo-15N-TEMPO_V-1','4-Amino-15N-TEMPO_old'
+radical_selection=['4-Oxo-14N-TEMPO_old','14N-TEMPO_old','4-Amino-14N-TEMPO_old']#'4-Oxo-15N-TEMPO_V-1','4-Amino-15N-TEMPO_old'
 
 
 
@@ -264,7 +302,7 @@ Fig,axe=subplots(figsize=(9,5),dpi=300)
 Fig2,axe2=subplots(figsize=(9,5),dpi=300)
 Fig2.suptitle('maximum saturation factors')
 
-Fig3,axes3= subplots(1,2,figsize=(10,4), dpi=300,sharey=True)
+Fig3,axes3= subplots(1,3,figsize=(10,4), dpi=300,sharey=True)
 axes3=axes3.reshape(-1)
 
 
@@ -278,7 +316,7 @@ for k,radical in enumerate(radical_selection):
                Power=None,
                bl_mode=bl_mode,
                bl_constant=23,
-               bl_scale=False,
+               bl_scale=True,
                radicals=radicals,
                passed_color=passed_colors[k],
                exclude =exclude,
@@ -295,7 +333,7 @@ for k,radical in enumerate(radical_selection):
                text=False
                )
     
-#%% find T_10
+#%% bl_mode test
 
 
 
@@ -314,30 +352,53 @@ T10_values={'4-Oxo-14N-TEMPO_old': 2725,
             '4-Amino-15N-TEMPO_old': 2174,
             '14N-TEMPO_old':2305}
 
-for i,T1_0 in enumerate(numpy.linspace(2100,2400,5)):
-    for k,radical in enumerate(['4-Amino-15N-TEMPO_old']): 
+Fig,axe=subplots(figsize=(9,5),dpi=300)
+Fig2,axe2=subplots(figsize=(9,5),dpi=300)
+Fig2.suptitle('maximum saturation factors')
+
+Fig3,axes3= subplots(1,2,figsize=(10,4), dpi=300,sharey=True)
+axes3=axes3.reshape(-1)
+
+m_list=['o','s','v']
+
+for i,bl_mode in enumerate(['constant','off','on']):
+    for k,radical in enumerate(['4-Amino-15N-TEMPO_old','4-Amino-14N-TEMPO_old']): #'4-Oxo-14N-TEMPO_old','14N-TEMPO_old'
         
     
         op= fcf.fit_cf(radical,
                    k=None,
                    ax=axe,
-                   bl_mode='old',
+                   ax2=axe2,
+                   ax3=axes3[k],
+                   Power=None,
+                   bl_mode=bl_mode,
+                   bl_constant=23,
+                   bl_scale=True,
                    radicals=radicals,
-                   passed_color=passed_colors[i],
-                   guess=True,
+                   passed_color=ldp.color_dict[radical],
+                   exclude =True,
+                   guess=False,
                    N_relax =False,
-                   x_offset=(i)*0.1,
-                   skip_radicals=skip_radicals,
+                   x_offset=(k)*0.1,
+                   c_offset=0,
+                   skip_radicals=[],
                    show_cf=True,
-                   T10_mean=T1_0, 
+                   T10_mean=ldp.T10_values[radical], #T10_values[radical]
+                   T1_field = 't_hyp',
                    fix_zeta=None,
-                   label=radical+r' |$T_{1,0} = $'+str(T1_0)+' ms', )#radical+r' |$T_{1,0} = $'+str(T10_values[radical])+' ms'
+                   marker=m_list[i],
+                   label=radical[:-4]+'|'+bl_mode,#radical+r' |$T_{1,0} = $'+str(T10_values[radical])+' ms'
+                   text=False
+                   )
  #%%
 #baseline keyword problem not adressed
 
 import fit_E_max as fem   
+from fixed_P_plot import E_max_int
 
-fem.fit_Emax('4-Amino-15N-TEMPO_old',isotope=15,N_relax=False)
+Fig,axe=fem.fit_Emax('14N-TEMPO_old',isotope=15,N_relax=False)
+E_max_int('14N-TEMPO_old',out=False,plot=True,bl_mode='constant',axe=axe)
+
 #%%
 
 import Kais_data as Kd
@@ -423,7 +484,7 @@ for radical in radicals:#['4-Oxo-15N-TEMPO','4-Amino-15N-TEMPO','14N-TEMPO_old',
     concs=dF.index
     
     if 1 in concs:
-        print(radical, dF['values'].loc[1.0])
+        print(radical, dF['values'].loc[2.0])
     
     
     #axe.plot()

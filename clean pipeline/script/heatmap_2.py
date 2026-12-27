@@ -15,6 +15,8 @@ import fit_cf as fcf
 import load_default_params as ldp
 
 
+
+
 def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' T1', ' T2',' cf',' se_rate'], 
                 norm_to=-1, exclude_rules=None, target_conc=2.0,exclude_rad=None,bl_mode='old',bl_scale=False):
     """
@@ -36,6 +38,7 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
     
     for param in sel_params:
         values_abs = []
+        errors_abs=[]
         
         for radical in radicals:
             fnames, conc_ul = ex.load_files(radical)
@@ -44,7 +47,7 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
             
             if param in [' cf',' se_rate']:
             
-                ax,params,perc= fcf.fit_cf(radical,
+                ax,smz_params,smz_perc= fcf.fit_cf(radical,
                             
                             bl_mode=bl_mode,
                             bl_constant=23,
@@ -73,26 +76,32 @@ def generate_dF(radicals, short_labels, sel_params=[' E_max', ' P1/2', ' b1', ' 
             if target_conc in concs==False:
                 print(False)
                 values_abs.append(None)
+                errors_abs.append(None)
             else:
                 
                 if param in [' T1', ' T2']: 
-                    r_val, _, _ = prc.get_r(radical, concs, ex_dF['values'], plot=False, exclude=exclude_val)
+                    r_val, _, perc = prc.get_r(radical, concs, ex_dF['values'], plot=False, exclude=exclude_val)
                     values_abs.append(r_val)
+                    errors_abs.append(perc)
                 elif param == ' E_max':
                     ex_dF=ex.get_Emax(radical,bl_mode=bl_mode,bl_scale=bl_scale)
                     values_abs.append(ex_dF['values'].loc[target_conc])
+                    errors_abs.append(ex_dF['perc'].loc[target_conc])
                 elif param ==' cf':
                     
-                        values_abs.append(params[-1])
+                        values_abs.append(smz_params[-1])
+                        errors_abs.append(smz_perc[-1])
                 elif param ==' se_rate':
-                        pvalue= params[0]
+                        pvalue= smz_params[0]
                         if pvalue:
-                            pvalue= params[0]*6
+                            pvalue= smz_params[0]*6
                         values_abs.append(pvalue)# n is currently set to 6 as only 14N are in the game-> adapt for 15N 
-                    
+                        errors_abs.append(smz_perc[0])
                     
                 else: 
                     values_abs.append(ex_dF['values'].loc[target_conc])
+                    errors_abs.append(ex_dF['perc'].loc[target_conc])
+                    
                     # print(ex_dF['values'].loc[target_conc])
                     # print(concs)
                 

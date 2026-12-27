@@ -134,7 +134,10 @@ def extract_cwise(pname,concs,filenames,out=False,bl_corr='on',save=False,signal
     
     data_list = []
     
-    
+    pairs = sorted(zip(concs, filenames))
+    concs = [c for c, _ in pairs]
+    filenames = [f for _, f in pairs]
+        
     #extract baseline -duplicate code with pname = baseline
     
     
@@ -146,9 +149,11 @@ def extract_cwise(pname,concs,filenames,out=False,bl_corr='on',save=False,signal
         if ' baseline' in dF.columns:
             bls.append(dF[' baseline'].values[0])
             
+            
         else: print('baseline value was not passed in csv. file')
             #data_list.append(np.full(len(dF), np.nan))
-        
+    
+    
     
     for file in filenames:
         dF = pd.read_csv(file,header=0)

@@ -88,6 +88,7 @@ def fit_cf(radical,
            fix_zeta=None,
            Power=None,
            text=True,
+           marker='o',
            
            **kwargs):
     
@@ -165,7 +166,7 @@ def fit_cf(radical,
     #raw data
     #p2.pit(ax,param,concs,smz,label=radical,color=passed_color)
     #p2.pit(ax,param,concs,smz,label=radical,color=passed_color,)
-    ax.scatter(concs,smz,marker='o',color=ldp.color_dict[radical],s=20,label=label)
+    ax.scatter(concs,smz,marker=marker,color=ldp.color_dict[radical],s=20,label=label)
     
     #print(radical)
     #function selection
@@ -218,7 +219,7 @@ def fit_cf(radical,
     p2.pit(ax,param,plot_concs,Y,color=ldp.color_dict[radical],alpha=0.5,**kwargs)
     p2.pit(ax,param,10-x_offset,params[-1],yerror= errors[-1],linestyle=None,color=ldp.color_dict[radical])#plot errorbars
     if show_cf==True: ax.scatter(10-x_offset,params[-1],s=60,color=ldp.color_dict[radical],marker="X")# mark cf center value
-    ax.set_ylim(0.1,0.4)
+    ax.set_ylim(0.0,0.4)
     ax.set_xlim(0,10.5)
     ax.set_ylabel(r'$s_{max}\cdot\zeta$',fontsize=13)
     ax.legend(loc='lower right')
@@ -239,8 +240,8 @@ def fit_cf(radical,
     if ax2==None:
         Fig2,ax2 =subplots(figsize=(16,9))
     
-    ax2.plot(plot_concs,Y2,color=ldp.color_dict[radical])
-    ax2.scatter(concs,y2,marker='o',color=ldp.color_dict[radical],s=20,label=label)
+    ax2.plot(plot_concs,Y2,color=ldp.color_dict[radical],)
+    ax2.scatter(concs,y2,marker=marker,color=ldp.color_dict[radical],s=20,label=label)
     
     ax2.set_ylabel(r'$s_{max}$')
     ax2.set_xlabel('concentration in mM')
